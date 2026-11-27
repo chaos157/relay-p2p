@@ -1,0 +1,12 @@
+{
+  "name": "relay-p2p",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serverless peer-to-peer file sharing between a PC and a phone, hosted as a static GitHub Page.",
+  "scripts": {
+    "start": "bun run dev-server.js",
+    "dev": "bun run dev-server.js",
+    "test": "bun test"
+  }
+}
