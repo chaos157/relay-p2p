@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07090d" />
+    <meta
+      name="description"
+      content="Send files directly between your PC and phone. Peer to peer, encrypted, no size limit."
+    />
+    <title>Relay — direct device-to-device file transfer</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Cpath d='M20 24h22l-6-6M44 40H22l6 6' stroke='%237cf7c4' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div class="glow" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" />
+          </svg>
+        </span>
+        <span class="brand-text">Relay<small>peer to peer</small></span>
+      </a>
+      <div id="netPill" class="net-pill">ready</div>
+    </header>
+
+    <main>
+      <section id="screen-home" class="screen">
+        <div class="hero">
+          <p class="eyebrow">No uploads · no size limit</p>
+          <h1>Files, straight<br /><span class="grad">device to device.</span></h1>
+          <p class="lede">
+            Pair your computer and your phone with a short code, then send anything. Data streams
+            directly between the two devices over an encrypted WebRTC channel — files are never
+            uploaded to a server.
+          </p>
+        </div>
+
+        <div class="cards">
+          <div class="card action-card">
+            <h2>Start a session</h2>
+            <p>Create a code on this device, then open the invite link on the other one.</p>
+            <button id="createBtn" class="btn primary" type="button">Create session</button>
+          </div>
+
+          <div class="card action-card">
+            <h2>Join a session</h2>
+            <p>Type the code shown on the other device.</p>
+            <form id="joinForm" class="join-row" autocomplete="off">
+              <input
+                id="codeInput"
+                class="code-input"
+                inputmode="text"
+                autocapitalize="characters"
+                autocomplete="off"
+                spellcheck="false"
+                maxlength="8"
+                placeholder="CODE"
+                aria-label="Session code"
+              />
+              <button class="btn" type="submit">Join</button>
+            </form>
+            <p id="homeError" class="error" role="alert"></p>
+          </div>
+        </div>
+
+        <ul class="features">
+          <li>
+            <strong>No limits</strong>
+            <span>Multi-gigabyte files and long queues, streamed to disk in 8 MB parts.</span>
+          </li>
+          <li>
+            <strong>Fast</strong>
+            <span>Direct on the same Wi-Fi — no upload, no download, no round trip.</span>
+          </li>
+          <li>
+            <strong>Private</strong>
+            <span>Pairing only trades encrypted handshakes over public relays; file bytes go straight between devices.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="screen-room" class="screen hidden">
+        <div class="room-head">
+          <div class="code-box">
+            <span class="label">Session code</span>
+            <strong id="roomCode" class="room-code">—</strong>
+          </div>
+          <div class="room-actions">
+            <span id="statusPill" class="pill waiting">Looking for a device</span>
+            <button id="copyLinkBtn" class="btn ghost" type="button">Copy invite link</button>
+            <button id="leaveBtn" class="btn ghost danger" type="button">Leave</button>
+          </div>
+        </div>
+
+        <div id="waitingPanel" class="waiting-panel">
+          <div class="radar" aria-hidden="true"><span></span><span></span></div>
+          <h2 id="waitingTitle">Looking for the other device</h2>
+          <p id="waitingText">
+            Open this page on your phone or PC and enter the same code.
+          </p>
+          <p class="hint">
+            Pairing uses free public signalling relays. Only the handshake passes through them —
+            your files go directly between the two devices.
+          </p>
+        </div>
+
+        <div id="transferPanel" class="transfer-grid hidden">
+          <div class="card pane">
+            <div class="pane-head">
+              <h3>Send</h3>
+              <div class="pane-tools">
+                <span id="sendSpeed" class="muted mono"></span>
+                <button id="stopBtn" class="btn ghost small hidden" type="button">Stop</button>
+              </div>
+            </div>
+
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Add files to send">
+              <div class="dz-icon" aria-hidden="true">↑</div>
+              <p><strong>Drop files here</strong> or <button id="browseBtn" class="link" type="button">browse</button></p>
+              <p class="tiny">Unlimited size and count. Files stream as they are read.</p>
+              <input id="fileInput" type="file" multiple hidden />
+            </div>
+
+            <div id="sendList" class="list"></div>
+          </div>
+
+          <div class="card pane">
+            <div class="pane-head">
+              <h3>Receive</h3>
+              <div class="pane-tools">
+                <span id="recvSpeed" class="muted mono"></span>
+                <button id="pickFolderBtn" class="btn ghost small hidden" type="button">Choose folder</button>
+              </div>
+            </div>
+
+            <div class="save-row">
+              <div>
+                <span class="label">Saving to</span>
+                <strong id="saveTarget">Downloads</strong>
+              </div>
+            </div>
+
+            <div id="recvList" class="list">
+              <p class="empty">Files from the other device appear here.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
